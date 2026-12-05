@@ -14,6 +14,14 @@
 
   int counter = 0;
 
+  unsigned long pressStart = 0;
+  bool selected = false;
+
+  bool alreadyHeld = false; // stops it from looping a bajillion times through 
+
+  int gameMode = 4; // no game mode selected yet
+
+
 void setup() {
   // put your setup code here, to run once:
   // Individual LED setup
@@ -44,30 +52,112 @@ void loop() {
   // put your main code here, to run repeatedly:
   
 
-  bool buttonPress = digitalRead(buttonPin);
+  bool buttonState = digitalRead(buttonPin);
+  // static makes sure the variable keeps its value between loop cycles
+  static bool lastButtonState = digitalRead(buttonPin);
 
-  if (buttonPress == LOW) {
-    counter++;
+
+  //if button on and off quickly switch color using counter
+  if (buttonState == LOW && lastButtonState == HIGH) {
+    pressStart = millis();
+    Serial.println("button");
   }
 
-  if (counter == 1) {
+  //if button is pressed and not already been held down to select
+  if (buttonState == LOW && !alreadyHeld) {
+    // if amount of time pressed more then 1 second
+    if (millis() - pressStart >= 1000) {
+      alreadyHeld = true; // cannot loop continuously
+
+      if (!selected) {
+        selected = true;
+        Serial.println("Color selected");
+        gameMode = counter;
+        Serial.print(gameMode);
+        Serial.println(" game mode");
+      }
+      else {
+        selected = false;
+        gameMode = 4; // set game mode to lack of selection
+        Serial.println("Color DE-selected");
+        Serial.print(gameMode);
+        Serial.println(" game mode -> no game mode selected");
+      }
+    }
+  }
+
+  
+  // if button RELEASED
+  if (buttonState == HIGH && lastButtonState == LOW) {
+    // nothing selected and millisecods minus start time less than 1 second, cout up for led color
+    alreadyHeld = false;
+    if (!selected && millis() - pressStart < 1000) {
+      counter++;
+      if (counter > 2) {
+        counter = 0;
+      }
+    }
+  }
+
+  // after each loop set the state of the button to the last button state
+  lastButtonState = buttonState;
+
+
+  if (counter == 0) {
     setColor(0, 128, 200); // Teal
-    delay(100);
+  }
+
+  else if (counter == 1) {
+    setColor(130, 0, 200); // Purple
   }
 
   else if (counter == 2) {
-    setColor(130, 0, 200); // Purple
-    delay(100);
-
-  }
-
-  else if (counter == 3) {
     setColor(255, 10, 10); // Pink
-    delay(100);
   }
 
-  else {
-    counter = 0;
+
+  // RUN SELECTED GAME MODE
+  if (gameMode == 0) {
+    runPracticeMode();
   }
 
+  else if (gameMode == 1) {
+    runNormalMode();
+  }
+
+  else if (gameMode == 2) {
+    runHardMode();
+  }
+
+}
+
+
+
+
+// -------------------------------
+// GAME MODE FUNCTIONS
+// PRACTICE, NORMAL, HARD
+// -------------------------------
+
+
+
+// 0 = practice mode
+void runPracticeMode() {
+  // this mode is the same as Normal, but the only information that will display on the dashboard is the reaction time.
+  Serial.println("RUNNING PRACTICE MODE");
+  // gameMode = 4;
+}
+
+// 1 = Normal mode
+void runNormalMode() {
+  // this mode will require the player's hands to be 30-50 cm from the distance sensor
+  Serial.println("RUNNING NORMAL MODE");
+  // gameMode = 4;
+}
+
+// 3 = Hard mode
+void runHardMode() {
+  // this mode will also almost be the same as Normal, but the player must be 100-150 cm from the distance sensor
+  Serial.println("RUNNING HARD MODE");
+  // gameMode = 4;
 }
