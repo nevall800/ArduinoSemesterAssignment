@@ -41,11 +41,26 @@ void setup() {
   Serial.begin(9600);
 }
 
+// set color of RGB
 void setColor(int red, int green, int blue) {
   // use this to select the RGB three colors for game modes
   analogWrite(redPin, red);
   analogWrite(greenPin, green);
   analogWrite(bluePin, blue);
+}
+
+// return the distance detectewd by the sensor
+float getDistance() {
+  // Send the short sound for it to be picked up by the echo
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  int timePassed = pulseIn(echoPin, HIGH, 30000);
+
+  // sound travels 343 m/s, but i need microseconds and cm, so converted is 0.0343 and /2 because sound travels there and back
+  float distance = timePassed * 0.0343 / 2;
+
+  return distance;
 }
 
 void loop() {
@@ -104,15 +119,15 @@ void loop() {
 
 
   if (counter == 0) {
-    setColor(0, 128, 200); // Teal
+    setColor(0, 128, 200); // Teal PRACTICE
   }
 
   else if (counter == 1) {
-    setColor(130, 0, 200); // Purple
+    setColor(130, 0, 200); // Purple NORMAL
   }
 
   else if (counter == 2) {
-    setColor(255, 10, 10); // Pink
+    setColor(255, 10, 10); // Pink HARD
   }
 
 
@@ -128,23 +143,26 @@ void loop() {
   else if (gameMode == 2) {
     runHardMode();
   }
-
 }
-
-
-
 
 // -------------------------------
 // GAME MODE FUNCTIONS
 // PRACTICE, NORMAL, HARD
 // -------------------------------
 
-
+// RED LIGHT - game ready, player not in correct distance
+// YELLOW LIGHT - game ready, player ready at correct distance
+// random amount of time between 1000-4000 ms
+  // so that it doesnt block 1 2 3 or 4 seconds and it can be anything in between
+// GREEN LIGHT - GO!
 
 // 0 = practice mode
 void runPracticeMode() {
   // this mode is the same as Normal, but the only information that will display on the dashboard is the reaction time.
-  Serial.println("RUNNING PRACTICE MODE");
+  //Serial.println("RUNNING PRACTICE MODE");
+  float distance = getDistance();
+  Serial.println(distance);
+  delay(200);
   // gameMode = 4;
 }
 
