@@ -21,6 +21,25 @@
 
   int gameMode = 4; // no game mode selected yet
 
+  bool inRange;
+
+  int MIN, MAX;
+
+  bool lastRange;
+  
+  int gameState = 0; // 0 red, 1 yellow, 2 green
+  unsigned long waitStart = 0;
+  unsigned long greenStart = 0;
+
+  unsigned long reactionTime = 0;
+
+  long randWait;
+
+  bool lastButtonState = HIGH;
+  unsigned long startOutRange = 0;
+
+
+
 
 void setup() {
   // put your setup code here, to run once:
@@ -52,6 +71,8 @@ void setColor(int red, int green, int blue) {
 // return the distance detectewd by the sensor
 float getDistance() {
   // Send the short sound for it to be picked up by the echo
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(10);
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
@@ -63,9 +84,96 @@ float getDistance() {
   return distance;
 }
 
+void runGame() {
+  float distance = getDistance();
+    insideRange(distance);
+
+  if (gameState == 0) {
+    digitalWrite(ledR, HIGH);
+    Serial.println("normal mode, game state 0");
+    if (inRange) {
+      gameState = 1;
+      randWait = random(1000, 4001); // cant be created above, or it will use the same random values instead of generating new ones
+
+      waitStart = millis();
+
+      Serial.println("normal mode, game state 1");
+
+      digitalWrite(ledR, LOW);
+      digitalWrite(ledG, LOW);
+      digitalWrite(ledY, HIGH);
+    }
+  }
+
+  else if (gameState == 1) {
+    if (!inRange) {
+      // start timer when out of range to account for glitches/sensor inconsistancy
+      // hands must be out of range for one full second
+      if (startOutRange == 0) {
+        startOutRange = millis();
+      }
+
+      if (millis() - startOutRange >= 1000) {
+        gameState = 0;
+        startOutRange = 0; //RESET TIMER OR EVIL LOOP
+        Serial.println("back to normal mode game state 0 because of out of range for 1 sec");
+        digitalWrite(ledG, LOW);
+        digitalWrite(ledY, LOW);
+        digitalWrite(ledR, HIGH);
+      }
+    }
+    else {
+      // RESET TIMER OTHERWISE WORKS FIRST TIME NOT AFTER
+      startOutRange = 0;
+
+      if (millis() - waitStart >= randWait) {
+        // START REACTION TIMING
+        gameState = 2;
+        greenStart = millis();
+        Serial.println("normal mode, game state 2");
+        digitalWrite(ledR, LOW);
+        digitalWrite(ledY, LOW);
+        digitalWrite(ledG, HIGH);
+      }
+    }
+  }
+  
+  else if (gameState == 2) {
+    bool buttonState = digitalRead(buttonPin);
+    // detect button press same as lights earlier
+    if (buttonState == LOW && lastButtonState == HIGH) {
+      reactionTime = millis() - greenStart;
+      Serial.print("REACTION TIME: ");
+      Serial.println(reactionTime);
+      //RESET SO NO EVIL LOOP
+      gameMode = 4;
+      gameState = 0;
+      digitalWrite(ledG, LOW);
+    }
+  }
+  
+}
+
+void insideRange(float distance) {
+  
+  if (distance > MIN && distance < MAX) {
+    inRange = true;
+    if (lastRange != inRange) {
+      //Serial.println(inRange);
+    }
+    
+  }
+  else {
+    inRange = false;
+    if (lastRange != inRange) {
+      //Serial.println(inRange);
+    }
+  }
+  lastRange = inRange;
+}
+
 void loop() {
   // put your main code here, to run repeatedly:
-  
 
   bool buttonState = digitalRead(buttonPin);
   // static makes sure the variable keeps its value between loop cycles
@@ -143,6 +251,7 @@ void loop() {
   else if (gameMode == 2) {
     runHardMode();
   }
+
 }
 
 // -------------------------------
@@ -153,29 +262,29 @@ void loop() {
 // RED LIGHT - game ready, player not in correct distance
 // YELLOW LIGHT - game ready, player ready at correct distance
 // random amount of time between 1000-4000 ms
-  // so that it doesnt block 1 2 3 or 4 seconds and it can be anything in between
 // GREEN LIGHT - GO!
 
 // 0 = practice mode
 void runPracticeMode() {
   // this mode is the same as Normal, but the only information that will display on the dashboard is the reaction time.
-  //Serial.println("RUNNING PRACTICE MODE");
-  float distance = getDistance();
-  Serial.println(distance);
-  delay(200);
-  // gameMode = 4;
+  MIN = 30;
+  MAX = 50;
+  runGame();
 }
 
 // 1 = Normal mode
 void runNormalMode() {
   // this mode will require the player's hands to be 30-50 cm from the distance sensor
-  Serial.println("RUNNING NORMAL MODE");
-  // gameMode = 4;
+  MIN = 30;
+  MAX = 50;
+  runGame();
+
 }
 
 // 3 = Hard mode
 void runHardMode() {
   // this mode will also almost be the same as Normal, but the player must be 100-150 cm from the distance sensor
-  Serial.println("RUNNING HARD MODE");
-  // gameMode = 4;
+  MIN = 100;
+  MAX = 150;
+  runGame();
 }
