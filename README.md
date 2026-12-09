@@ -7,6 +7,7 @@
 My project is a game to test your reaction time. It is made for anyone who is looking to test their movement and reaction time or simply play a fun and engaging game.
 
 
+
 When you start the game, you will have to choose one of the three game modes by pressing a button and choosing the color that aligns with the mode you want.
 
 Practice Mode (Teal): You will be able to play the game just like the Normal Mode, but the times will display on the screen after each round, but will not be recorded on a graph.
@@ -35,6 +36,7 @@ COM port 3
 **Process \& reflection (max. 1 page): your plan vs. what actually happened, the biggest problem and how you solved it, what you would do differently, and which sources or tools you used.**
 
 
+
 Sources or Tools:
 
 youtube.com/watch?v=ZqQgxgnH9wg\&t=161s
@@ -45,11 +47,17 @@ youtube.com/watch?v=06GN5Af3SCU\&t=161s
 
 youtube.com/watch?v=cIfC-pWSbRw\&t=13s
 
+youtube.com/watch?v=CY1slsJDMXY\&t=27s
+
+youtube.com/watch?v=ryEFNy1E\_LU
+
 arduino.stackexchange.com
 
 docs.arduino.cc
 
 claude.ai
+
+stackoverflow.com/questions
 
 nodered.org/docs/faq/interacting-with-Arduino
 

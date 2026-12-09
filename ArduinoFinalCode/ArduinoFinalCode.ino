@@ -90,14 +90,14 @@ void runGame() {
 
   if (gameState == 0) {
     digitalWrite(ledR, HIGH);
-    Serial.println("normal mode, game state 0");
+    //Serial.println("normal mode, game state 0");
     if (inRange) {
       gameState = 1;
       randWait = random(1000, 4001); // cant be created above, or it will use the same random values instead of generating new ones
 
       waitStart = millis();
 
-      Serial.println("normal mode, game state 1");
+      //Serial.println("normal mode, game state 1");
 
       digitalWrite(ledR, LOW);
       digitalWrite(ledG, LOW);
@@ -116,7 +116,7 @@ void runGame() {
       if (millis() - startOutRange >= 1000) {
         gameState = 0;
         startOutRange = 0; //RESET TIMER OR EVIL LOOP
-        Serial.println("back to normal mode game state 0 because of out of range for 1 sec");
+        //Serial.println("back to normal mode game state 0 because of out of range for 1 sec");
         digitalWrite(ledG, LOW);
         digitalWrite(ledY, LOW);
         digitalWrite(ledR, HIGH);
@@ -130,7 +130,7 @@ void runGame() {
         // START REACTION TIMING
         gameState = 2;
         greenStart = millis();
-        Serial.println("normal mode, game state 2");
+        //Serial.println("normal mode, game state 2");
         digitalWrite(ledR, LOW);
         digitalWrite(ledY, LOW);
         digitalWrite(ledG, HIGH);
@@ -172,6 +172,38 @@ void insideRange(float distance) {
   lastRange = inRange;
 }
 
+String getModeName() {
+  if (gameMode == 0) {
+    return "Practice Mode (Teal)";
+  }
+  else if (gameMode == 1) {
+    return "Normal Mode (Purple)";
+  }
+  else if (gameMode == 0) {
+    return "Normal Mode (Pink)";
+  }
+  else {
+    return "No Game Mode Selected";
+  }
+}
+
+// --------------------------
+// NODE RED HERE
+// all data sent to Node-RED needs to be in JSON format so that the different values can be routed to different things on my dashboard
+// ALSO the constantly updating data cant be sent with the reaction time data because the reaction time is once per round, not every # ms
+// new line (ln) tells node red that the message ended, each message is seperate prints squished together until they get a new line
+//  --> because C++ doesnt have the ($"{}") thing like C# does ot add varibles to print lines
+// --------------------------
+
+void sendRestOfData() {
+  // this will send every 500 ms (CHECK BACK LATERR)
+}
+
+void sendReactionData() {
+  // this will send after every round is completed
+  // Normal and Hard to a graph and Practice to a text box
+}
+
 void loop() {
   // put your main code here, to run repeatedly:
 
@@ -183,7 +215,7 @@ void loop() {
   //if button on and off quickly switch color using counter
   if (buttonState == LOW && lastButtonState == HIGH) {
     pressStart = millis();
-    Serial.println("button");
+    //Serial.println("button");
   }
 
   //if button is pressed and not already been held down to select
@@ -194,17 +226,17 @@ void loop() {
 
       if (!selected) {
         selected = true;
-        Serial.println("Color selected");
+        //Serial.println("Color selected");
         gameMode = counter;
-        Serial.print(gameMode);
-        Serial.println(" game mode");
+        //Serial.print(gameMode);
+        //Serial.println(" game mode");
       }
       else {
         selected = false;
         gameMode = 4; // set game mode to lack of selection
-        Serial.println("Color DE-selected");
-        Serial.print(gameMode);
-        Serial.println(" game mode -> no game mode selected");
+        //Serial.println("Color DE-selected");
+        //Serial.print(gameMode);
+        //Serial.println(" game mode -> no game mode selected");
       }
     }
   }
@@ -281,7 +313,7 @@ void runNormalMode() {
 
 }
 
-// 3 = Hard mode
+// 2 = Hard mode
 void runHardMode() {
   // this mode will also almost be the same as Normal, but the player must be 100-150 cm from the distance sensor
   MIN = 100;
