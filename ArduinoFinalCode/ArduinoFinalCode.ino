@@ -288,14 +288,6 @@ void loop() {
   else if (gameMode == 2) {
     runHardMode();
   }
-  // -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  static unsigned long lastTest = 0;
-
-if (millis() - lastTest >= 1000) {
-  lastTest = millis();
-
-  Serial.println("{\"type\":\"test\",\"message\":\"hello\"}");
-}
 }
 
 // -------------------------------
@@ -327,20 +319,13 @@ void sendReaction(String mode) {
 }
 
 void sendMode() {
-  /*Serial.print("{\"type\":\"mode\",");
+  Serial.print("{\"type\":\"mode\",");
   Serial.print("\"mode\":\"");
   Serial.print(getModeName());
   Serial.println("\"}");
-  */
-  Serial.print("{");
-  Serial.print("\"type\":\"mode\",");
-  Serial.print("\"mode\":\"");
-  Serial.print(getModeName());
-  Serial.print("\",");
-  Serial.print("\"time\":");
-  Serial.print(millis());
-  Serial.println("}");
 }
+  
+
 
 // 0 = practice mode
 void runPracticeMode() {
