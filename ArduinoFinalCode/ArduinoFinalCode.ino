@@ -38,6 +38,12 @@
   bool lastButtonState = HIGH;
   unsigned long startOutRange = 0;
 
+  long sendMillis = 0;
+
+  bool roundComplete = false;
+
+  bool lastReactionButtonState = HIGH;
+
 
 
 
@@ -58,6 +64,9 @@ void setup() {
   pinMode(bluePin, OUTPUT);
   // speed the computer can talk to arduino
   Serial.begin(9600);
+
+  //send initial mode
+  sendMode();
 }
 
 // set color of RGB
@@ -130,7 +139,9 @@ void runGame() {
         // START REACTION TIMING
         gameState = 2;
         greenStart = millis();
-        //Serial.println("normal mode, game state 2");
+
+        lastReactionButtonState = HIGH;
+
         digitalWrite(ledR, LOW);
         digitalWrite(ledY, LOW);
         digitalWrite(ledG, HIGH);
@@ -139,17 +150,22 @@ void runGame() {
   }
   
   else if (gameState == 2) {
+    
     bool buttonState = digitalRead(buttonPin);
     // detect button press same as lights earlier
-    if (buttonState == LOW && lastButtonState == HIGH) {
+    if (buttonState == LOW && lastReactionButtonState == HIGH) {
       reactionTime = millis() - greenStart;
-      Serial.print("REACTION TIME: ");
-      Serial.println(reactionTime);
+
+      roundComplete = true;
+
       //RESET SO NO EVIL LOOP
+      selected = false;
+      alreadyHeld = false;
       gameMode = 4;
       gameState = 0;
       digitalWrite(ledG, LOW);
     }
+    lastReactionButtonState = buttonState;
   }
   
 }
@@ -172,90 +188,78 @@ void insideRange(float distance) {
   lastRange = inRange;
 }
 
-String getModeName() {
-  if (gameMode == 0) {
-    return "Practice Mode (Teal)";
+//return mode name so i can print to dashboard
+const char* getModeName() {
+  if (counter == 0) {
+    return "Practice (Teal)";
   }
-  else if (gameMode == 1) {
-    return "Normal Mode (Purple)";
+  if (counter == 1) {
+    return "Normal (Purple)";
   }
-  else if (gameMode == 0) {
-    return "Normal Mode (Pink)";
-  }
-  else {
-    return "No Game Mode Selected";
+  if (counter == 2) {
+    return "Hard (Pink)";
   }
 }
 
-// --------------------------
-// NODE RED HERE
-// all data sent to Node-RED needs to be in JSON format so that the different values can be routed to different things on my dashboard
-// ALSO the constantly updating data cant be sent with the reaction time data because the reaction time is once per round, not every # ms
-// new line (ln) tells node red that the message ended, each message is seperate prints squished together until they get a new line
-//  --> because C++ doesnt have the ($"{}") thing like C# does ot add varibles to print lines
-// --------------------------
-
-void sendRestOfData() {
-  // this will send every 500 ms (CHECK BACK LATERR)
-}
-
-void sendReactionData() {
-  // this will send after every round is completed
-  // Normal and Hard to a graph and Practice to a text box
-}
 
 void loop() {
   // put your main code here, to run repeatedly:
+  // only if game mode not selected, be able to select a new game mode
 
   bool buttonState = digitalRead(buttonPin);
-  // static makes sure the variable keeps its value between loop cycles
-  static bool lastButtonState = digitalRead(buttonPin);
+  if (gameMode == 4) {
+    //if button on and off quickly switch color using counter
+    if (buttonState == LOW && lastButtonState == HIGH) {
+      pressStart = millis();
+      //Serial.println("button");
+    }
 
+    //if button is pressed and not already been held down to select
+    if (buttonState == LOW && !alreadyHeld) {
+      // if amount of time pressed more then 1 second
+      if (millis() - pressStart >= 1000) {
+        alreadyHeld = true; // cannot loop continuously
 
-  //if button on and off quickly switch color using counter
-  if (buttonState == LOW && lastButtonState == HIGH) {
-    pressStart = millis();
-    //Serial.println("button");
-  }
-
-  //if button is pressed and not already been held down to select
-  if (buttonState == LOW && !alreadyHeld) {
-    // if amount of time pressed more then 1 second
-    if (millis() - pressStart >= 1000) {
-      alreadyHeld = true; // cannot loop continuously
-
-      if (!selected) {
-        selected = true;
-        //Serial.println("Color selected");
-        gameMode = counter;
-        //Serial.print(gameMode);
-        //Serial.println(" game mode");
+        if (!selected) {
+          selected = true;
+          //Serial.println("Color selected");
+          gameMode = counter;
+          //Serial.print(gameMode);
+          //Serial.println(" game mode");
+        }
+        else {
+          digitalWrite(ledR, LOW);
+          digitalWrite(ledG, LOW);
+          digitalWrite(ledY, LOW);
+          selected = false;
+          gameMode = 4; // set game mode to lack of selection
+          gameState = 0;
+          startOutRange = 0;
+          //Serial.println("Color DE-selected");
+          //Serial.print(gameMode);
+          //Serial.println(" game mode -> no game mode selected");
+        }
       }
-      else {
-        selected = false;
-        gameMode = 4; // set game mode to lack of selection
-        //Serial.println("Color DE-selected");
-        //Serial.print(gameMode);
-        //Serial.println(" game mode -> no game mode selected");
+    }
+
+    
+    // if button RELEASED
+    if (buttonState == HIGH && lastButtonState == LOW) {
+      // nothing selected and millisecods minus start time less than 1 second, cout up for led color
+      alreadyHeld = false;
+      if (!selected && millis() - pressStart < 1000) {
+        counter++;
+        if (counter > 2) {
+          counter = 0;
+        }
+        sendMode();
+      
       }
     }
   }
-
+    // after each loop set the state of the button to the last button state
+    lastButtonState = buttonState;
   
-  // if button RELEASED
-  if (buttonState == HIGH && lastButtonState == LOW) {
-    // nothing selected and millisecods minus start time less than 1 second, cout up for led color
-    alreadyHeld = false;
-    if (!selected && millis() - pressStart < 1000) {
-      counter++;
-      if (counter > 2) {
-        counter = 0;
-      }
-    }
-  }
-
-  // after each loop set the state of the button to the last button state
-  lastButtonState = buttonState;
 
 
   if (counter == 0) {
@@ -273,6 +277,7 @@ void loop() {
 
   // RUN SELECTED GAME MODE
   if (gameMode == 0) {
+    //sendRestOfData();
     runPracticeMode();
   }
 
@@ -283,7 +288,14 @@ void loop() {
   else if (gameMode == 2) {
     runHardMode();
   }
+  // -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  static unsigned long lastTest = 0;
 
+if (millis() - lastTest >= 1000) {
+  lastTest = millis();
+
+  Serial.println("{\"type\":\"test\",\"message\":\"hello\"}");
+}
 }
 
 // -------------------------------
@@ -296,12 +308,51 @@ void loop() {
 // random amount of time between 1000-4000 ms
 // GREEN LIGHT - GO!
 
+// --------------------------
+// NODE RED HERE send from in the modes
+// all data sent to Node-RED needs to be in JSON format so that the different values can be routed to different things on my dashboard
+// ALSO the constantly updating data cant be sent with the reaction time data because the reaction time is once per round, not every # ms
+// new line (ln) tells node red that the message ended, each message is seperate prints squished together until they get a new line
+//  --> because C++ doesnt have the ($"{}") thing like C# does ot add varibles to print lines
+// --------------------------
+
+void sendReaction(String mode) {
+  Serial.print("{\"type\":\"reaction\",");
+  Serial.print("\"mode\":\"");
+  Serial.print(mode);
+  Serial.print("\",");
+  Serial.print("\"reaction_ms\":");
+  Serial.print(reactionTime);
+  Serial.println("}");
+}
+
+void sendMode() {
+  /*Serial.print("{\"type\":\"mode\",");
+  Serial.print("\"mode\":\"");
+  Serial.print(getModeName());
+  Serial.println("\"}");
+  */
+  Serial.print("{");
+  Serial.print("\"type\":\"mode\",");
+  Serial.print("\"mode\":\"");
+  Serial.print(getModeName());
+  Serial.print("\",");
+  Serial.print("\"time\":");
+  Serial.print(millis());
+  Serial.println("}");
+}
+
 // 0 = practice mode
 void runPracticeMode() {
   // this mode is the same as Normal, but the only information that will display on the dashboard is the reaction time.
   MIN = 30;
   MAX = 50;
   runGame();
+
+  if (roundComplete) {
+    sendReaction("Practice");
+    roundComplete = false;
+  }
 }
 
 // 1 = Normal mode
@@ -311,6 +362,11 @@ void runNormalMode() {
   MAX = 50;
   runGame();
 
+  if (roundComplete) {
+    sendReaction("Normal");
+    roundComplete = false;
+  }
+
 }
 
 // 2 = Hard mode
@@ -319,4 +375,9 @@ void runHardMode() {
   MIN = 100;
   MAX = 150;
   runGame();
+
+  if (roundComplete) {
+    sendReaction("Hard");
+    roundComplete = false;
+  }
 }
