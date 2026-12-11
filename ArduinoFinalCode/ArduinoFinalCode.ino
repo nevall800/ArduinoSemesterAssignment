@@ -44,7 +44,15 @@
 
   bool lastReactionButtonState = HIGH;
 
+  bool ignoreNextRelease = false;
 
+  unsigned long lastDistancePrint = 0;
+
+  
+
+// -------------------------------
+// SETUP, LOOP, RUNGAME
+// -------------------------------
 
 
 void setup() {
@@ -64,38 +72,123 @@ void setup() {
   pinMode(bluePin, OUTPUT);
   // speed the computer can talk to arduino
   Serial.begin(9600);
-
+  // makes sure each random isnt repeated if arduino is reset
+  randomSeed(analogRead(A0));
   //send initial mode
   sendMode();
 }
 
-// set color of RGB
-void setColor(int red, int green, int blue) {
-  // use this to select the RGB three colors for game modes
-  analogWrite(redPin, red);
-  analogWrite(greenPin, green);
-  analogWrite(bluePin, blue);
-}
 
-// return the distance detectewd by the sensor
-float getDistance() {
-  // Send the short sound for it to be picked up by the echo
-  digitalWrite(trigPin, LOW);
-  delayMicroseconds(10);
-  digitalWrite(trigPin, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(trigPin, LOW);
-  int timePassed = pulseIn(echoPin, HIGH, 30000);
+void loop() {
+  // put your main code here, to run repeatedly:
+  // only if game mode not selected, be able to select a new game mode
 
-  // sound travels 343 m/s, but i need microseconds and cm, so converted is 0.0343 and /2 because sound travels there and back
-  float distance = timePassed * 0.0343 / 2;
+  bool buttonState = digitalRead(buttonPin);
+  //if button on and off quickly switch color using counter
+  if (buttonState == LOW && lastButtonState == HIGH) {
+    pressStart = millis();
+    //Serial.println("button");
+  }
 
-  return distance;
+  //if button is pressed and not already been held down to select
+  if (buttonState == LOW && !alreadyHeld) {
+    // if amount of time pressed more then 1 second
+    if (millis() - pressStart >= 1000) {
+      alreadyHeld = true; // cannot loop continuously
+
+      if (!selected) {
+        selected = true;
+        //Serial.println("Color selected");
+        gameMode = counter;
+        //Serial.print(gameMode);
+        //Serial.println(" game mode");
+      }
+      else {
+        digitalWrite(ledR, LOW);
+        digitalWrite(ledG, LOW);
+        digitalWrite(ledY, LOW);
+        selected = false;
+        gameMode = 4; // set game mode to lack of selection
+        gameState = 0;
+        startOutRange = 0;
+        //Serial.println("Color DE-selected");
+        //Serial.print(gameMode);
+        //Serial.println(" game mode -> no game mode selected");
+      }
+    }
+  }
+
+  
+  // if button RELEASED
+  if (buttonState == HIGH && lastButtonState == LOW) {
+    // nothing selected and millisecods minus start time less than 1 second, cout up for led color
+    alreadyHeld = false;
+
+    if (ignoreNextRelease) {
+      ignoreNextRelease = false;
+    }
+
+    else if (!selected && millis() - pressStart < 1000) {
+      counter++;
+
+      if (counter > 2) {
+        counter = 0;
+      }
+
+      sendMode();
+    }
+  }
+
+    // after each loop set the state of the button to the last button state
+    lastButtonState = buttonState;
+  
+
+
+  if (counter == 0) {
+    setColor(0, 128, 200); // Teal PRACTICE
+  }
+
+  else if (counter == 1) {
+    setColor(130, 0, 200); // Purple NORMAL
+  }
+
+  else if (counter == 2) {
+    setColor(255, 10, 10); // Pink HARD
+  }
+
+
+  // RUN SELECTED GAME MODE
+  if (gameMode == 0) {
+    //sendRestOfData();
+    runPracticeMode();
+  }
+
+  else if (gameMode == 1) {
+    runNormalMode();
+  }
+
+  else if (gameMode == 2) {
+    runHardMode();
+  }
 }
 
 void runGame() {
-  float distance = getDistance();
+  float distance = -1;
+  // do not check distance while light is green/GO mode
+  if (gameState == 0 || gameState == 1) {
+    distance = getDistance();
     insideRange(distance);
+
+    // print distance every 200 ms
+    if ((gameState == 0 || gameState == 1) && millis() - lastDistancePrint >= 200){
+      Serial.print("{\"type\":\"distance\",\"distance_cm\":");
+      Serial.print(distance);
+      Serial.println("}");
+
+      lastDistancePrint = millis();
+    }
+  }
+  
 
   if (gameState == 0) {
     digitalWrite(ledR, HIGH);
@@ -152,22 +245,73 @@ void runGame() {
   else if (gameState == 2) {
     
     bool buttonState = digitalRead(buttonPin);
+
     // detect button press same as lights earlier
     if (buttonState == LOW && lastReactionButtonState == HIGH) {
       reactionTime = millis() - greenStart;
 
       roundComplete = true;
-
+      ignoreNextRelease = true; // stops the game mode from changing when a round is done
       //RESET SO NO EVIL LOOP
       selected = false;
-      alreadyHeld = false;
+      alreadyHeld = true;
       gameMode = 4;
       gameState = 0;
+      startOutRange = 0;
+
       digitalWrite(ledG, LOW);
+      
     }
     lastReactionButtonState = buttonState;
   }
   
+}
+
+// -------------------------------
+// RETRIEVE DATA
+// GETMODENAME, SETCOLOR, GETDISTANCE, INSIDERANGE
+// -------------------------------
+
+
+const char* getModeName() {
+  //return mode name so i can print to dashboard
+  if (counter == 0) {
+    return "Practice (Teal)";
+  }
+  if (counter == 1) {
+    return "Normal (Purple)";
+  }
+  if (counter == 2) {
+    return "Hard (Pink)";
+  }
+
+  return "Unknown";
+}
+
+void setColor(int red, int green, int blue) {
+  // use this to select the RGB three colors for game modes
+  analogWrite(redPin, red);
+  analogWrite(greenPin, green);
+  analogWrite(bluePin, blue);
+}
+
+float getDistance() {
+  // return the distance detectewd by the sensor
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  unsigned long timePassed = pulseIn(echoPin, HIGH, 30000);
+
+  if (timePassed == 0) {
+    return -1;
+  }
+
+  // sound travels 343 m/s, but i need microseconds and cm, so converted is 0.0343 and /2 because sound travels there and back
+  float distance = timePassed * 0.0343 / 2;
+
+  return distance;
 }
 
 void insideRange(float distance) {
@@ -188,125 +332,10 @@ void insideRange(float distance) {
   lastRange = inRange;
 }
 
-//return mode name so i can print to dashboard
-const char* getModeName() {
-  if (counter == 0) {
-    return "Practice (Teal)";
-  }
-  if (counter == 1) {
-    return "Normal (Purple)";
-  }
-  if (counter == 2) {
-    return "Hard (Pink)";
-  }
-}
-
-
-void loop() {
-  // put your main code here, to run repeatedly:
-  // only if game mode not selected, be able to select a new game mode
-
-  bool buttonState = digitalRead(buttonPin);
-  if (gameMode == 4) {
-    //if button on and off quickly switch color using counter
-    if (buttonState == LOW && lastButtonState == HIGH) {
-      pressStart = millis();
-      //Serial.println("button");
-    }
-
-    //if button is pressed and not already been held down to select
-    if (buttonState == LOW && !alreadyHeld) {
-      // if amount of time pressed more then 1 second
-      if (millis() - pressStart >= 1000) {
-        alreadyHeld = true; // cannot loop continuously
-
-        if (!selected) {
-          selected = true;
-          //Serial.println("Color selected");
-          gameMode = counter;
-          //Serial.print(gameMode);
-          //Serial.println(" game mode");
-        }
-        else {
-          digitalWrite(ledR, LOW);
-          digitalWrite(ledG, LOW);
-          digitalWrite(ledY, LOW);
-          selected = false;
-          gameMode = 4; // set game mode to lack of selection
-          gameState = 0;
-          startOutRange = 0;
-          //Serial.println("Color DE-selected");
-          //Serial.print(gameMode);
-          //Serial.println(" game mode -> no game mode selected");
-        }
-      }
-    }
-
-    
-    // if button RELEASED
-    if (buttonState == HIGH && lastButtonState == LOW) {
-      // nothing selected and millisecods minus start time less than 1 second, cout up for led color
-      alreadyHeld = false;
-      if (!selected && millis() - pressStart < 1000) {
-        counter++;
-        if (counter > 2) {
-          counter = 0;
-        }
-        sendMode();
-      
-      }
-    }
-  }
-    // after each loop set the state of the button to the last button state
-    lastButtonState = buttonState;
-  
-
-
-  if (counter == 0) {
-    setColor(0, 128, 200); // Teal PRACTICE
-  }
-
-  else if (counter == 1) {
-    setColor(130, 0, 200); // Purple NORMAL
-  }
-
-  else if (counter == 2) {
-    setColor(255, 10, 10); // Pink HARD
-  }
-
-
-  // RUN SELECTED GAME MODE
-  if (gameMode == 0) {
-    //sendRestOfData();
-    runPracticeMode();
-  }
-
-  else if (gameMode == 1) {
-    runNormalMode();
-  }
-
-  else if (gameMode == 2) {
-    runHardMode();
-  }
-}
-
 // -------------------------------
-// GAME MODE FUNCTIONS
-// PRACTICE, NORMAL, HARD
+// PRINT DATA FOR NODE RED
+// ALL IN JSON FORMAT
 // -------------------------------
-
-// RED LIGHT - game ready, player not in correct distance
-// YELLOW LIGHT - game ready, player ready at correct distance
-// random amount of time between 1000-4000 ms
-// GREEN LIGHT - GO!
-
-// --------------------------
-// NODE RED HERE send from in the modes
-// all data sent to Node-RED needs to be in JSON format so that the different values can be routed to different things on my dashboard
-// ALSO the constantly updating data cant be sent with the reaction time data because the reaction time is once per round, not every # ms
-// new line (ln) tells node red that the message ended, each message is seperate prints squished together until they get a new line
-//  --> because C++ doesnt have the ($"{}") thing like C# does ot add varibles to print lines
-// --------------------------
 
 void sendReaction(String mode) {
   Serial.print("{\"type\":\"reaction\",");
@@ -325,7 +354,10 @@ void sendMode() {
   Serial.println("\"}");
 }
   
-
+// -------------------------------
+// GAME MODE FUNCTIONS
+// PRACTICE, NORMAL, HARD
+// -------------------------------
 
 // 0 = practice mode
 void runPracticeMode() {

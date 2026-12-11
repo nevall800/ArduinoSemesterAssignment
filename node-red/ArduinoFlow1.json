@@ -1,0 +1,564 @@
+[
+    {
+        "id": "a0fb54be78b139e1",
+        "type": "tab",
+        "label": "ArduinoFlow",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "4fb53a9d87c55f16",
+        "type": "serial in",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "serial": "f7b956a684186a6b",
+        "x": 230,
+        "y": 380,
+        "wires": [
+            [
+                "8343ef452ef99af5"
+            ]
+        ]
+    },
+    {
+        "id": "8343ef452ef99af5",
+        "type": "json",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": true,
+        "x": 390,
+        "y": 380,
+        "wires": [
+            [
+                "83d29db65e0f3948",
+                "dab84172792b85b8"
+            ]
+        ]
+    },
+    {
+        "id": "83d29db65e0f3948",
+        "type": "switch",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "property": "payload.type",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "reaction",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "mode",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "distance",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 3,
+        "x": 550,
+        "y": 380,
+        "wires": [
+            [
+                "9fd1971a3047326e"
+            ],
+            [
+                "ea7ddf2142d6b09e"
+            ],
+            [
+                "15d032bfc1d995db"
+            ]
+        ]
+    },
+    {
+        "id": "568bf659d94ec2bf",
+        "type": "ui_chart",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "4e0c23a978524f30",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "Normal Mode",
+        "chartType": "bar",
+        "legend": "false",
+        "xformat": "round",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": true,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "1",
+        "removeOlderPoints": "20",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": true,
+        "useUTC": false,
+        "colors": [
+            "#9868c0",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1120,
+        "y": 220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c5ad8c92f128e93d",
+        "type": "ui_text",
+        "z": "a0fb54be78b139e1",
+        "group": "437779c97cd57a88",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Practice Mode",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 940,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "c757d34117f4bc2b",
+        "type": "ui_text",
+        "z": "a0fb54be78b139e1",
+        "group": "4e0c23a978524f30",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Current Mode: ",
+        "format": "{{msg.payload}}",
+        "layout": "row-center",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 940,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "9fd1971a3047326e",
+        "type": "switch",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "property": "payload.mode",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "Practice",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "Normal",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "Hard",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 3,
+        "x": 550,
+        "y": 240,
+        "wires": [
+            [
+                "eb353d5c173cd1e0"
+            ],
+            [
+                "123e1ce68c943621"
+            ],
+            [
+                "a170d5fafda1175d"
+            ]
+        ]
+    },
+    {
+        "id": "ea7ddf2142d6b09e",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.mode",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 740,
+        "y": 380,
+        "wires": [
+            [
+                "c757d34117f4bc2b"
+            ]
+        ]
+    },
+    {
+        "id": "dab84172792b85b8",
+        "type": "debug",
+        "z": "a0fb54be78b139e1",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 340,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "15d032bfc1d995db",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.distance",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 740,
+        "y": 440,
+        "wires": [
+            [
+                "6a2d498a2706a0f9"
+            ]
+        ]
+    },
+    {
+        "id": "123e1ce68c943621",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.reaction_ms",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 740,
+        "y": 220,
+        "wires": [
+            [
+                "8a592d20cb68f909"
+            ]
+        ]
+    },
+    {
+        "id": "a170d5fafda1175d",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.reaction_ms",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 740,
+        "y": 280,
+        "wires": [
+            [
+                "689899e03f6e4515"
+            ]
+        ]
+    },
+    {
+        "id": "eb353d5c173cd1e0",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.reaction_ms",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 740,
+        "y": 160,
+        "wires": [
+            [
+                "c5ad8c92f128e93d"
+            ]
+        ]
+    },
+    {
+        "id": "8a592d20cb68f909",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "round counter",
+        "func": "let values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 220,
+        "wires": [
+            [
+                "568bf659d94ec2bf"
+            ]
+        ]
+    },
+    {
+        "id": "41f3e65d9ba4b610",
+        "type": "ui_template",
+        "z": "a0fb54be78b139e1",
+        "group": "01b1d090051f5842",
+        "name": "",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "format": "<div style=\"\n    background: #f4f4f4;\n    padding: 25px;\n    border-radius: 12px;\n    color: #222;\n    font-size: 18px;\n    line-height: 1.6;\n\">\n    <h2 style=\"text-align:center;\">\n        HOW TO PLAY\n    </h2>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 720,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "689899e03f6e4515",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "round counter",
+        "func": "let values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 280,
+        "wires": [
+            [
+                "2c5ced49cfe4388a"
+            ]
+        ]
+    },
+    {
+        "id": "2c5ced49cfe4388a",
+        "type": "ui_chart",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "437779c97cd57a88",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "Hard Mode",
+        "chartType": "bar",
+        "legend": "false",
+        "xformat": "round",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": true,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "1",
+        "removeOlderPoints": "20",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": true,
+        "useUTC": false,
+        "colors": [
+            "#ee5dab",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1110,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6a2d498a2706a0f9",
+        "type": "ui_gauge",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "01b1d090051f5842",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Current Distance",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "",
+        "colors": [
+            "#ca3838",
+            "#00e645",
+            "#ca3838"
+        ],
+        "seg1": "30",
+        "seg2": "50",
+        "diff": false,
+        "className": "",
+        "x": 950,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "f7b956a684186a6b",
+        "type": "serial-port",
+        "name": "",
+        "serialport": "COM3",
+        "serialbaud": "9600",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": 10000
+    },
+    {
+        "id": "4e0c23a978524f30",
+        "type": "ui_group",
+        "name": "Group 2",
+        "tab": "bf95421396a5b491",
+        "order": 2,
+        "disp": false,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "437779c97cd57a88",
+        "type": "ui_group",
+        "name": "Group 3",
+        "tab": "bf95421396a5b491",
+        "order": 3,
+        "disp": false,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "01b1d090051f5842",
+        "type": "ui_group",
+        "name": "Group 1",
+        "tab": "bf95421396a5b491",
+        "order": 1,
+        "disp": false,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "bf95421396a5b491",
+        "type": "ui_tab",
+        "name": "Home",
+        "icon": "dashboard",
+        "order": 2,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "605c46ac3cd77e46",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.1.1",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
