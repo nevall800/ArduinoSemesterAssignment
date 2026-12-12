@@ -1,0 +1,795 @@
+[
+    {
+        "id": "a0fb54be78b139e1",
+        "type": "tab",
+        "label": "ArduinoFlow",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "4fb53a9d87c55f16",
+        "type": "serial in",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "serial": "f7b956a684186a6b",
+        "x": 250,
+        "y": 940,
+        "wires": [
+            [
+                "8343ef452ef99af5"
+            ]
+        ]
+    },
+    {
+        "id": "8343ef452ef99af5",
+        "type": "json",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": true,
+        "x": 410,
+        "y": 940,
+        "wires": [
+            [
+                "83d29db65e0f3948",
+                "dab84172792b85b8"
+            ]
+        ]
+    },
+    {
+        "id": "83d29db65e0f3948",
+        "type": "switch",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "property": "payload.type",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "reaction",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "mode",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "distance",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 3,
+        "x": 570,
+        "y": 940,
+        "wires": [
+            [
+                "9fd1971a3047326e"
+            ],
+            [
+                "ea7ddf2142d6b09e"
+            ],
+            [
+                "9116f2ffb46a6004"
+            ]
+        ]
+    },
+    {
+        "id": "568bf659d94ec2bf",
+        "type": "ui_chart",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "437779c97cd57a88",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "label": "Normal Mode",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "round",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": true,
+        "ymin": "0",
+        "ymax": "",
+        "removeOlder": "1",
+        "removeOlderPoints": "20",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": true,
+        "useUTC": false,
+        "colors": [
+            "#9868c0",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1180,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c5ad8c92f128e93d",
+        "type": "ui_text",
+        "z": "a0fb54be78b139e1",
+        "group": "f3555d740523b40a",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Practice Mode",
+        "format": "{{msg.payload}} ms",
+        "layout": "row-center",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1180,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "c757d34117f4bc2b",
+        "type": "ui_text",
+        "z": "a0fb54be78b139e1",
+        "group": "437779c97cd57a88",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Current Mode: ",
+        "format": "{{msg.payload}}",
+        "layout": "row-center",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1080,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "9fd1971a3047326e",
+        "type": "switch",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "property": "payload.mode",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "Practice",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "Normal",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "Hard",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 3,
+        "x": 510,
+        "y": 580,
+        "wires": [
+            [
+                "eb353d5c173cd1e0"
+            ],
+            [
+                "123e1ce68c943621"
+            ],
+            [
+                "a170d5fafda1175d"
+            ]
+        ]
+    },
+    {
+        "id": "ea7ddf2142d6b09e",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.mode",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 760,
+        "y": 940,
+        "wires": [
+            [
+                "c757d34117f4bc2b"
+            ]
+        ]
+    },
+    {
+        "id": "dab84172792b85b8",
+        "type": "debug",
+        "z": "a0fb54be78b139e1",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 360,
+        "y": 840,
+        "wires": []
+    },
+    {
+        "id": "123e1ce68c943621",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.reaction_ms",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 800,
+        "y": 680,
+        "wires": [
+            [
+                "8a592d20cb68f909",
+                "120b245c28b7413c"
+            ]
+        ]
+    },
+    {
+        "id": "a170d5fafda1175d",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.reaction_ms",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 780,
+        "y": 820,
+        "wires": [
+            [
+                "cfa725d80b530b4d",
+                "fdf6ab7bdb502d61"
+            ]
+        ]
+    },
+    {
+        "id": "eb353d5c173cd1e0",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.reaction_ms",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 660,
+        "y": 440,
+        "wires": [
+            [
+                "c5ad8c92f128e93d"
+            ]
+        ]
+    },
+    {
+        "id": "8a592d20cb68f909",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "round counter",
+        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nnode.warn({\n    topic: msg.topic,\n    payload: msg.payload\n});\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 680,
+        "wires": [
+            [
+                "568bf659d94ec2bf"
+            ]
+        ]
+    },
+    {
+        "id": "41f3e65d9ba4b610",
+        "type": "ui_template",
+        "z": "a0fb54be78b139e1",
+        "group": "01b1d090051f5842",
+        "name": "Instructions",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "format": "<h1>HOW TO PLAY</h1>\n<ol>\n    <br>\n    <li>Press the red buton on the Arduino to cycle through game modes. The current game mode will be displayed on the Dashboard.</li>\n    <br><li>To select or exit a game mode hold down the red button for one full second. </li>\n    <br><li>The three different game modes are:</li>\n    <dl>\n        <dt>Practice</dt>\n        <dd>Your scores will be immeadiately shown after the round, but will not be recorded.</dd>\n        <dt>Normal</dt>\n            <dd>Your hands must be 30-50 cm from the Arduino distance sensor. Your reaction times will be recorded, round by round on the Normal Mode graph.</dd>\n        <dt>Hard</dt>\n            <dd>Your hands must be 100-1590 cm from the Arduino distance sensor. Your reaction times will be recorded, round by round on the Hard Mode graph.</dd>\n    </dl>\n    <br><li>Once a game mode is selected, the red or yellow light will turn on, based on how far you are from the sensor. Move your hands into range, and when the green light turns on press the red button as quickly as you can!</li>\n    <br><li>Your reaction time will appear on the corresponding graph or text box, if you played pracxtice mode.</li>\n    <br><li>To reset the graphs, press RESET DATA, and to reset the high scores, press RESET BEST TIMES.</li>\n    <br><li><b>Happy Playing!<b></li>\n</ol>\n",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 250,
+        "y": 700,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "06403b67c04c455a",
+        "type": "ui_button",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "437779c97cd57a88",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Reset Data",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 670,
+        "y": 500,
+        "wires": [
+            [
+                "d4788aa4e0e9c9ac"
+            ]
+        ]
+    },
+    {
+        "id": "d4788aa4e0e9c9ac",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "reset",
+                "pt": "msg",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 740,
+        "y": 560,
+        "wires": [
+            [
+                "8a592d20cb68f909",
+                "cfa725d80b530b4d",
+                "dd8b049e5cfa40b8",
+                "9116f2ffb46a6004"
+            ]
+        ]
+    },
+    {
+        "id": "146d1b9d0dcdd550",
+        "type": "ui_chart",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "f3555d740523b40a",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "label": "Hard Mode",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "round",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": true,
+        "ymin": "0",
+        "ymax": "",
+        "removeOlder": "1",
+        "removeOlderPoints": "20",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": true,
+        "useUTC": false,
+        "colors": [
+            "#eb4796",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1170,
+        "y": 820,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "cfa725d80b530b4d",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "round counter",
+        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nnode.warn({\n    topic: msg.topic,\n    payload: msg.payload\n});\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 820,
+        "wires": [
+            [
+                "146d1b9d0dcdd550"
+            ]
+        ]
+    },
+    {
+        "id": "dd8b049e5cfa40b8",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "clear text",
+        "func": "if (msg.reset === true) {\n\n    msg.payload = \"\";\n    return msg;\n}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 560,
+        "wires": [
+            [
+                "c5ad8c92f128e93d"
+            ]
+        ]
+    },
+    {
+        "id": "120b245c28b7413c",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "Best Time",
+        "func": "\nif (msg.reset === true) {\n    context.set(\"best\", undefined);\n    msg.payload = \"No results yet\";\n    return msg;\n}\n\nlet reaction = Number(msg.payload);\n\nif (!Number.isFinite(reaction) || reaction < 0) {\n    return null;\n}\n\nlet best = context.get(\"best\");\n\nif (best === undefined || reaction < best) {\n    best = reaction;\n    context.set(\"best\", best);\n}\n\nmsg.payload = best;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 620,
+        "wires": [
+            [
+                "9753f8669b49aaa2"
+            ]
+        ]
+    },
+    {
+        "id": "9753f8669b49aaa2",
+        "type": "ui_text",
+        "z": "a0fb54be78b139e1",
+        "group": "437779c97cd57a88",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Best Normal Mode Reaction Time",
+        "format": "{{msg.payload}} ms",
+        "layout": "row-center",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1220,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "fdf6ab7bdb502d61",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "Best Time",
+        "func": "\nif (msg.reset === true) {\n    context.set(\"best\", undefined);\n    msg.payload = \"No results yet\";\n    return msg;\n}\n\nlet reaction = Number(msg.payload);\n\nif (!Number.isFinite(reaction) || reaction < 0) {\n    return null;\n}\n\nlet best = context.get(\"best\");\n\nif (best === undefined || reaction < best) {\n    best = reaction;\n    context.set(\"best\", best);\n}\n\nmsg.payload = best;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 760,
+        "wires": [
+            [
+                "57b3af79429fd96b"
+            ]
+        ]
+    },
+    {
+        "id": "57b3af79429fd96b",
+        "type": "ui_text",
+        "z": "a0fb54be78b139e1",
+        "group": "f3555d740523b40a",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Best Hard Mode Reaction Time",
+        "format": "{{msg.payload}} ms",
+        "layout": "row-center",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1190,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "74056a0e9b275cbb",
+        "type": "ui_button",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "437779c97cd57a88",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Reset Best Times",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 970,
+        "y": 340,
+        "wires": [
+            [
+                "c83ca7700c4b6460"
+            ]
+        ]
+    },
+    {
+        "id": "c83ca7700c4b6460",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "reset",
+                "pt": "msg",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1160,
+        "y": 360,
+        "wires": [
+            [
+                "e35892fdb449648f"
+            ]
+        ]
+    },
+    {
+        "id": "e35892fdb449648f",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "clear text",
+        "func": "if (msg.reset === true) {\n\n    msg.payload = \"\";\n    return msg;\n}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1320,
+        "y": 420,
+        "wires": [
+            [
+                "9753f8669b49aaa2",
+                "57b3af79429fd96b"
+            ]
+        ]
+    },
+    {
+        "id": "9116f2ffb46a6004",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "function 1",
+        "func": "if (msg.reset === true) {\n\n    msg.payload = \"0\";\n    return msg;\n}\n\n\n\n\nif (msg.payload.type !== \"distance\") {\n    return null;\n}\n\nlet distance = Number(msg.payload.distance_cm);\n\nif (!Number.isFinite(distance)) {\n    return null;\n}\n\nif (distance === -1) {\n    msg.payload = 0;\n}\nelse {\n    msg.payload = distance;\n}\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 1060,
+        "wires": [
+            [
+                "0978b741e8080621"
+            ]
+        ]
+    },
+    {
+        "id": "0978b741e8080621",
+        "type": "ui_gauge",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "f3555d740523b40a",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Current Distance",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "200",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1030,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "f7b956a684186a6b",
+        "type": "serial-port",
+        "name": "",
+        "serialport": "COM3",
+        "serialbaud": "9600",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": 10000
+    },
+    {
+        "id": "437779c97cd57a88",
+        "type": "ui_group",
+        "name": "Group 2",
+        "tab": "bf95421396a5b491",
+        "order": 3,
+        "disp": false,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "f3555d740523b40a",
+        "type": "ui_group",
+        "name": "Group 2",
+        "tab": "bf95421396a5b491",
+        "order": 4,
+        "disp": false,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "01b1d090051f5842",
+        "type": "ui_group",
+        "name": "Group 1",
+        "tab": "bf95421396a5b491",
+        "order": 1,
+        "disp": false,
+        "width": "10",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "bf95421396a5b491",
+        "type": "ui_tab",
+        "name": "Home",
+        "icon": "dashboard",
+        "order": 2,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "ea16c71dc92fa07a",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.1.1",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

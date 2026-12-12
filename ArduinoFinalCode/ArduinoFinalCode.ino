@@ -180,7 +180,7 @@ void runGame() {
     insideRange(distance);
 
     // print distance every 200 ms
-    if ((gameState == 0 || gameState == 1) && millis() - lastDistancePrint >= 200){
+    if (distance != -1 && millis() - lastDistancePrint >= 200){
       Serial.print("{\"type\":\"distance\",\"distance_cm\":");
       Serial.print(distance);
       Serial.println("}");

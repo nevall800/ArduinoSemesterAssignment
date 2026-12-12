@@ -89,7 +89,7 @@
         "width": 0,
         "height": 0,
         "label": "Normal Mode",
-        "chartType": "bar",
+        "chartType": "line",
         "legend": "false",
         "xformat": "round",
         "interpolate": "linear",
@@ -140,8 +140,8 @@
         "font": "",
         "fontSize": 16,
         "color": "#000000",
-        "x": 940,
-        "y": 160,
+        "x": 760,
+        "y": 120,
         "wires": []
     },
     {
@@ -314,7 +314,7 @@
                 "p": "payload",
                 "pt": "msg",
                 "to": "payload.reaction_ms",
-                "tot": "str"
+                "tot": "msg"
             }
         ],
         "action": "",
@@ -326,7 +326,7 @@
         "y": 280,
         "wires": [
             [
-                "689899e03f6e4515"
+                "cfa725d80b530b4d"
             ]
         ]
     },
@@ -349,7 +349,7 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 740,
+        "x": 580,
         "y": 160,
         "wires": [
             [
@@ -362,7 +362,7 @@
         "type": "function",
         "z": "a0fb54be78b139e1",
         "name": "round counter",
-        "func": "let values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nreturn msg;",
+        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    //labels: values.map((v, i) => \"Round \" + (i + 1))\n    labels: values.map((v, i) => \"Test \" + (i + 1))\n}];\n\nnode.warn({\n    topic: msg.topic,\n    payload: msg.payload\n});\n\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -399,76 +399,12 @@
         ]
     },
     {
-        "id": "689899e03f6e4515",
-        "type": "function",
-        "z": "a0fb54be78b139e1",
-        "name": "round counter",
-        "func": "let values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 940,
-        "y": 280,
-        "wires": [
-            [
-                "2c5ced49cfe4388a"
-            ]
-        ]
-    },
-    {
-        "id": "2c5ced49cfe4388a",
-        "type": "ui_chart",
-        "z": "a0fb54be78b139e1",
-        "name": "",
-        "group": "437779c97cd57a88",
-        "order": 2,
-        "width": 0,
-        "height": 0,
-        "label": "Hard Mode",
-        "chartType": "bar",
-        "legend": "false",
-        "xformat": "round",
-        "interpolate": "linear",
-        "nodata": "",
-        "dot": true,
-        "ymin": "",
-        "ymax": "",
-        "removeOlder": "1",
-        "removeOlderPoints": "20",
-        "removeOlderUnit": "3600",
-        "cutout": 0,
-        "useOneColor": true,
-        "useUTC": false,
-        "colors": [
-            "#ee5dab",
-            "#aec7e8",
-            "#ff7f0e",
-            "#2ca02c",
-            "#98df8a",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5"
-        ],
-        "outputs": 1,
-        "useDifferentColor": false,
-        "className": "",
-        "x": 1110,
-        "y": 280,
-        "wires": [
-            []
-        ]
-    },
-    {
         "id": "6a2d498a2706a0f9",
         "type": "ui_gauge",
         "z": "a0fb54be78b139e1",
         "name": "",
         "group": "01b1d090051f5842",
-        "order": 1,
+        "order": 3,
         "width": 0,
         "height": 0,
         "gtype": "gage",
@@ -489,6 +425,126 @@
         "x": 950,
         "y": 440,
         "wires": []
+    },
+    {
+        "id": "06403b67c04c455a",
+        "type": "ui_button",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "01b1d090051f5842",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Reset Data",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 530,
+        "y": 60,
+        "wires": [
+            [
+                "d4788aa4e0e9c9ac"
+            ]
+        ]
+    },
+    {
+        "id": "d4788aa4e0e9c9ac",
+        "type": "change",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "reset",
+                "pt": "msg",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 760,
+        "y": 60,
+        "wires": [
+            [
+                "8a592d20cb68f909",
+                "cfa725d80b530b4d"
+            ]
+        ]
+    },
+    {
+        "id": "146d1b9d0dcdd550",
+        "type": "ui_chart",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "437779c97cd57a88",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "Hard Mode",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "round",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": true,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "1",
+        "removeOlderPoints": "20",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": true,
+        "useUTC": false,
+        "colors": [
+            "#eb4796",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1130,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "cfa725d80b530b4d",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "round counter",
+        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    //labels: values.map((v, i) => \"Round \" + (i + 1))\n    labels: values.map((v, i) => \"Test \" + (i + 1))\n}];\n\nnode.warn({\n    topic: msg.topic,\n    payload: msg.payload\n});\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 280,
+        "wires": [
+            [
+                "146d1b9d0dcdd550"
+            ]
+        ]
     },
     {
         "id": "f7b956a684186a6b",
@@ -553,7 +609,7 @@
         "hidden": false
     },
     {
-        "id": "605c46ac3cd77e46",
+        "id": "ef376c65adc8c4e3",
         "type": "global-config",
         "env": [],
         "modules": {
