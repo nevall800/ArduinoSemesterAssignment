@@ -37,6 +37,10 @@ COM port 3
 
 
 
+
+
+
+
 Sources or Tools:
 
 youtube.com/watch?v=ZqQgxgnH9wg\&t=161s
@@ -49,13 +53,17 @@ youtube.com/watch?v=cIfC-pWSbRw\&t=13s
 
 youtube.com/watch?v=CY1slsJDMXY\&t=27s
 
+youtube.com/watch?v=Ol6x5mjeu4w
+
+youtube.com/watch?v=qn8SP93L3iQ
+
 youtube.com/watch?v=ryEFNy1E\_LU
 
 arduino.stackexchange.com
 
 docs.arduino.cc
 
-claude.ai
+Claude
 
 stackoverflow.com/questions
 

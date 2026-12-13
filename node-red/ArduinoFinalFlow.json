@@ -13,8 +13,8 @@
         "z": "a0fb54be78b139e1",
         "name": "",
         "serial": "f7b956a684186a6b",
-        "x": 250,
-        "y": 940,
+        "x": 270,
+        "y": 920,
         "wires": [
             [
                 "8343ef452ef99af5"
@@ -245,7 +245,7 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 360,
+        "x": 440,
         "y": 840,
         "wires": []
     },
@@ -301,7 +301,7 @@
         "wires": [
             [
                 "cfa725d80b530b4d",
-                "fdf6ab7bdb502d61"
+                "67c6502d2b212ce6"
             ]
         ]
     },
@@ -337,7 +337,7 @@
         "type": "function",
         "z": "a0fb54be78b139e1",
         "name": "round counter",
-        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nnode.warn({\n    topic: msg.topic,\n    payload: msg.payload\n});\n\nreturn msg;",
+        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -361,14 +361,14 @@
         "order": 1,
         "width": "0",
         "height": "0",
-        "format": "<h1>HOW TO PLAY</h1>\n<ol>\n    <br>\n    <li>Press the red buton on the Arduino to cycle through game modes. The current game mode will be displayed on the Dashboard.</li>\n    <br><li>To select or exit a game mode hold down the red button for one full second. </li>\n    <br><li>The three different game modes are:</li>\n    <dl>\n        <dt>Practice</dt>\n        <dd>Your scores will be immeadiately shown after the round, but will not be recorded.</dd>\n        <dt>Normal</dt>\n            <dd>Your hands must be 30-50 cm from the Arduino distance sensor. Your reaction times will be recorded, round by round on the Normal Mode graph.</dd>\n        <dt>Hard</dt>\n            <dd>Your hands must be 100-1590 cm from the Arduino distance sensor. Your reaction times will be recorded, round by round on the Hard Mode graph.</dd>\n    </dl>\n    <br><li>Once a game mode is selected, the red or yellow light will turn on, based on how far you are from the sensor. Move your hands into range, and when the green light turns on press the red button as quickly as you can!</li>\n    <br><li>Your reaction time will appear on the corresponding graph or text box, if you played pracxtice mode.</li>\n    <br><li>To reset the graphs, press RESET DATA, and to reset the high scores, press RESET BEST TIMES.</li>\n    <br><li><b>Happy Playing!<b></li>\n</ol>\n",
+        "format": "<h1>HOW TO PLAY</h1>\n<ol>\n    <br>\n    <li>Press the red button on the Arduino to cycle through game modes. The current game mode will be displayed on the\n        Dashboard.</li>\n    <br>\n    <li>To select or exit a game mode, hold down the red button for one full second. </li>\n    <br>\n    <li>The three different game modes are:</li>\n    <dl>\n        <dt>Practice</dt>\n        <dd>Your scores will be immediately shown after the round, but will not be recorded.</dd>\n        <dt>Normal</dt>\n        <dd>Your hands must be 30-50 cm from the Arduino distance sensor. Your reaction times will be recorded, round by round, on the Normal Mode graph.</dd>\n        <dt>Hard</dt>\n        <dd>Your hands must be 100-150 cm from the Arduino distance sensor. Your reaction times will be recorded, round by round, on the Hard Mode graph.</dd>\n    </dl>\n    <br>\n    <li>Once a game mode is selected, the red or yellow light will turn on, based on how far you are from the sensor. Move your hands into range, and when the green light turns on, press the red button as quickly as you can!</li>\n    <br>\n    <li>Your reaction time will appear on the corresponding graph or text box if you played practice mode.</li>\n    <br>\n    <li>To reset the graphs, press RESET DATA, and to reset the high scores, press RESET BEST TIMES.</li>\n    <br>\n    <li><b>Happy Playing!<b></li>\n</ol>",
         "storeOutMessages": true,
         "fwdInMessages": true,
         "resendOnRefresh": true,
         "templateScope": "local",
         "className": "",
-        "x": 250,
-        "y": 700,
+        "x": 430,
+        "y": 780,
         "wires": [
             []
         ]
@@ -480,7 +480,7 @@
         "type": "function",
         "z": "a0fb54be78b139e1",
         "name": "round counter",
-        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nnode.warn({\n    topic: msg.topic,\n    payload: msg.payload\n});\n\nreturn msg;",
+        "func": "if (msg.reset === true) {\n    context.set(\"values\", []);\n    context.set(\"round\", 0);\n\n    msg.payload = [];\n    return msg;\n}\n\nlet values = context.get(\"values\") || [];\nlet round = context.get(\"round\") || 0;\n\nround++;\n\nvalues.push(msg.payload);\n\ncontext.set(\"round\", round);\ncontext.set(\"values\", values);\n\nmsg.payload = [{\n    series: [\"Reaction Time\"],\n    data: [values],\n    labels: values.map((v, i) => \"Round \" + (i + 1))\n}];\n\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -520,18 +520,21 @@
         "type": "function",
         "z": "a0fb54be78b139e1",
         "name": "Best Time",
-        "func": "\nif (msg.reset === true) {\n    context.set(\"best\", undefined);\n    msg.payload = \"No results yet\";\n    return msg;\n}\n\nlet reaction = Number(msg.payload);\n\nif (!Number.isFinite(reaction) || reaction < 0) {\n    return null;\n}\n\nlet best = context.get(\"best\");\n\nif (best === undefined || reaction < best) {\n    best = reaction;\n    context.set(\"best\", best);\n}\n\nmsg.payload = best;\nreturn msg;\n",
-        "outputs": 1,
+        "func": "if (msg.reset === true) {\n    context.set(\"best\", undefined);\n    msg.payload = \"No results yet\";\n    return [msg, null];\n}\n\nlet reaction = Number(msg.payload);\n\nlet best = context.get(\"best\");\nlet notification = null;\n\nif (best === undefined || reaction < best) {\n    best = reaction;\n    context.set(\"best\", best);\n\n    notification = {\n        payload: best\n    };\n}\n\nmsg.payload = best;\n\nreturn [msg, notification];",
+        "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1000,
+        "x": 1100,
         "y": 620,
         "wires": [
             [
                 "9753f8669b49aaa2"
+            ],
+            [
+                "1e54cb581dccdc98"
             ]
         ]
     },
@@ -552,29 +555,9 @@
         "font": "",
         "fontSize": 16,
         "color": "#000000",
-        "x": 1220,
-        "y": 620,
+        "x": 1420,
+        "y": 600,
         "wires": []
-    },
-    {
-        "id": "fdf6ab7bdb502d61",
-        "type": "function",
-        "z": "a0fb54be78b139e1",
-        "name": "Best Time",
-        "func": "\nif (msg.reset === true) {\n    context.set(\"best\", undefined);\n    msg.payload = \"No results yet\";\n    return msg;\n}\n\nlet reaction = Number(msg.payload);\n\nif (!Number.isFinite(reaction) || reaction < 0) {\n    return null;\n}\n\nlet best = context.get(\"best\");\n\nif (best === undefined || reaction < best) {\n    best = reaction;\n    context.set(\"best\", best);\n}\n\nmsg.payload = best;\nreturn msg;\n",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 980,
-        "y": 760,
-        "wires": [
-            [
-                "57b3af79429fd96b"
-            ]
-        ]
     },
     {
         "id": "57b3af79429fd96b",
@@ -593,8 +576,75 @@
         "font": "",
         "fontSize": 16,
         "color": "#000000",
-        "x": 1190,
-        "y": 760,
+        "x": 1230,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "9116f2ffb46a6004",
+        "type": "function",
+        "z": "a0fb54be78b139e1",
+        "name": "current distance",
+        "func": "if (msg.reset === true) {\n\n    msg.payload = \"0\";\n    return msg;\n}\n\nif (msg.payload.type !== \"distance\") {\n    return null;\n}\n\nlet distance = Number(msg.payload.distance_cm);\n\nif (distance === -1) {\n    msg.payload = 0;\n}\nelse {\n    msg.payload = distance;\n}\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 800,
+        "y": 1060,
+        "wires": [
+            [
+                "0978b741e8080621"
+            ]
+        ]
+    },
+    {
+        "id": "0978b741e8080621",
+        "type": "ui_gauge",
+        "z": "a0fb54be78b139e1",
+        "name": "",
+        "group": "f3555d740523b40a",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Current Distance",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "230",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1030,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "1e54cb581dccdc98",
+        "type": "ui_toast",
+        "z": "a0fb54be78b139e1",
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "#9868c0",
+        "sendall": false,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "background-normal",
+        "topic": "New Normal Mode High Score 🎉",
+        "name": "normal notif",
+        "x": 1470,
+        "y": 680,
         "wires": []
     },
     {
@@ -668,58 +718,75 @@
         "y": 420,
         "wires": [
             [
+                "120b245c28b7413c",
                 "9753f8669b49aaa2",
+                "67c6502d2b212ce6",
                 "57b3af79429fd96b"
             ]
         ]
     },
     {
-        "id": "9116f2ffb46a6004",
+        "id": "67c6502d2b212ce6",
         "type": "function",
         "z": "a0fb54be78b139e1",
-        "name": "function 1",
-        "func": "if (msg.reset === true) {\n\n    msg.payload = \"0\";\n    return msg;\n}\n\n\n\n\nif (msg.payload.type !== \"distance\") {\n    return null;\n}\n\nlet distance = Number(msg.payload.distance_cm);\n\nif (!Number.isFinite(distance)) {\n    return null;\n}\n\nif (distance === -1) {\n    msg.payload = 0;\n}\nelse {\n    msg.payload = distance;\n}\n\nreturn msg;\n",
-        "outputs": 1,
+        "name": "Best Time",
+        "func": "if (msg.reset === true) {\n    context.set(\"best\", undefined);\n    msg.payload = \"No results yet\";\n    return [msg, null];\n}\n\nlet reaction = Number(msg.payload);\n\nlet best = context.get(\"best\");\nlet notification = null;\n\nif (best === undefined || reaction < best) {\n    best = reaction;\n    context.set(\"best\", best);\n\n    notification = {\n        payload: best\n    };\n}\n\nmsg.payload = best;\n\nreturn [msg, notification];",
+        "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 780,
-        "y": 1060,
+        "x": 920,
+        "y": 760,
         "wires": [
             [
-                "0978b741e8080621"
+                "57b3af79429fd96b"
+            ],
+            [
+                "3fc4f4e1a3b33f01"
             ]
         ]
     },
     {
-        "id": "0978b741e8080621",
-        "type": "ui_gauge",
+        "id": "3fc4f4e1a3b33f01",
+        "type": "ui_toast",
         "z": "a0fb54be78b139e1",
-        "name": "",
-        "group": "f3555d740523b40a",
-        "order": 4,
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "#eb4796",
+        "sendall": false,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "background-hard",
+        "topic": "New Hard Mode High Score 🎉",
+        "name": "hard notif",
+        "x": 1360,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "83a67d53e5bc886a",
+        "type": "ui_template",
+        "z": "a0fb54be78b139e1",
+        "group": "",
+        "name": "notif style",
+        "order": 0,
         "width": 0,
         "height": 0,
-        "gtype": "gage",
-        "title": "Current Distance",
-        "label": "units",
-        "format": "{{value}}",
-        "min": 0,
-        "max": "200",
-        "colors": [
-            "#00b500",
-            "#e6e600",
-            "#ca3838"
-        ],
-        "seg1": "",
-        "seg2": "",
-        "diff": false,
-        "className": "",
-        "x": 1030,
-        "y": 1020,
-        "wires": []
+        "format": "<style>\nmd-toast.background-normal > div {\n    background-color: #9868c0 !important;\n}\n\nmd-toast.background-hard > div {\n    background-color: #eb4796 !important;\n}\n\n</style>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "global",
+        "className": "normalstyle",
+        "x": 420,
+        "y": 720,
+        "wires": [
+            []
+        ]
     },
     {
         "id": "f7b956a684186a6b",
@@ -784,7 +851,7 @@
         "hidden": false
     },
     {
-        "id": "ea16c71dc92fa07a",
+        "id": "862dc69111a9610e",
         "type": "global-config",
         "env": [],
         "modules": {

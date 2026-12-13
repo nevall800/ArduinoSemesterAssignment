@@ -24,29 +24,29 @@
   bool inRange;
 
   int MIN, MAX;
-
-  bool lastRange;
   
   int gameState = 0; // 0 red, 1 yellow, 2 green
-  unsigned long waitStart = 0;
-  unsigned long greenStart = 0;
+
+  unsigned long waitStart = 0; // the time that the random wait starts in gamestate 1
+
+  unsigned long greenStart = 0; // time that green led turns on, starts reaction time counter
 
   unsigned long reactionTime = 0;
 
   long randWait;
 
-  bool lastButtonState = HIGH;
-  unsigned long startOutRange = 0;
+  bool lastButtonState = HIGH; // initialize button as not pressed
 
-  long sendMillis = 0;
+  unsigned long  startTimerOutRange = 0; // start timer when hand is out of range to account for sensor inconsistancy
 
   bool roundComplete = false;
 
-  bool lastReactionButtonState = HIGH;
+  bool lastReactionButtonState = HIGH; // read button in game loop
 
-  bool ignoreNextRelease = false;
+  bool ignoreNextRelease = false; // ignore the reaction button so the curent game mode stays the same
 
-  unsigned long lastDistancePrint = 0;
+  unsigned long lastDistancePrint = 0; 
+
 
   
 
@@ -61,12 +61,12 @@ void setup() {
   pinMode(ledG, OUTPUT);
   pinMode(ledY, OUTPUT);
   pinMode(ledR, OUTPUT);
-  // Button setup
+  // button setup
   pinMode(buttonPin, INPUT_PULLUP);
-  // Input and output of distance sensor setup
+  // input and output of distance sensor setup
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
-  // Single RGB setup, multiple variables because each pin has a different value, like a color picker slider
+  // single RGB setup
   pinMode(redPin, OUTPUT);
   pinMode(greenPin, OUTPUT);
   pinMode(bluePin, OUTPUT);
@@ -84,44 +84,39 @@ void loop() {
   // only if game mode not selected, be able to select a new game mode
 
   bool buttonState = digitalRead(buttonPin);
-  //if button on and off quickly switch color using counter
+
+  //if button pressed record time
   if (buttonState == LOW && lastButtonState == HIGH) {
     pressStart = millis();
-    //Serial.println("button");
   }
 
   //if button is pressed and not already been held down to select
   if (buttonState == LOW && !alreadyHeld) {
+    
     // if amount of time pressed more then 1 second
     if (millis() - pressStart >= 1000) {
       alreadyHeld = true; // cannot loop continuously
 
       if (!selected) {
         selected = true;
-        //Serial.println("Color selected");
         gameMode = counter;
-        //Serial.print(gameMode);
-        //Serial.println(" game mode");
       }
+
       else {
         digitalWrite(ledR, LOW);
         digitalWrite(ledG, LOW);
         digitalWrite(ledY, LOW);
         selected = false;
-        gameMode = 4; // set game mode to lack of selection
+        gameMode = 4;
         gameState = 0;
-        startOutRange = 0;
-        //Serial.println("Color DE-selected");
-        //Serial.print(gameMode);
-        //Serial.println(" game mode -> no game mode selected");
+        startTimerOutRange = 0;
       }
     }
   }
 
   
-  // if button RELEASED
+  // if button RELEASED, not held
   if (buttonState == HIGH && lastButtonState == LOW) {
-    // nothing selected and millisecods minus start time less than 1 second, cout up for led color
     alreadyHeld = false;
 
     if (ignoreNextRelease) {
@@ -142,8 +137,6 @@ void loop() {
     // after each loop set the state of the button to the last button state
     lastButtonState = buttonState;
   
-
-
   if (counter == 0) {
     setColor(0, 128, 200); // Teal PRACTICE
   }
@@ -174,7 +167,7 @@ void loop() {
 
 void runGame() {
   float distance = -1;
-  // do not check distance while light is green/GO mode
+
   if (gameState == 0 || gameState == 1) {
     distance = getDistance();
     insideRange(distance);
@@ -192,14 +185,11 @@ void runGame() {
 
   if (gameState == 0) {
     digitalWrite(ledR, HIGH);
-    //Serial.println("normal mode, game state 0");
     if (inRange) {
       gameState = 1;
       randWait = random(1000, 4001); // cant be created above, or it will use the same random values instead of generating new ones
 
       waitStart = millis();
-
-      //Serial.println("normal mode, game state 1");
 
       digitalWrite(ledR, LOW);
       digitalWrite(ledG, LOW);
@@ -210,15 +200,13 @@ void runGame() {
   else if (gameState == 1) {
     if (!inRange) {
       // start timer when out of range to account for glitches/sensor inconsistancy
-      // hands must be out of range for one full second
-      if (startOutRange == 0) {
-        startOutRange = millis();
+      if (startTimerOutRange == 0) {
+        startTimerOutRange = millis();
       }
 
-      if (millis() - startOutRange >= 1000) {
+      if (millis() - startTimerOutRange >= 500) {
         gameState = 0;
-        startOutRange = 0; //RESET TIMER OR EVIL LOOP
-        //Serial.println("back to normal mode game state 0 because of out of range for 1 sec");
+        startTimerOutRange = 0; //RESET TIMER OR EVIL LOOP
         digitalWrite(ledG, LOW);
         digitalWrite(ledY, LOW);
         digitalWrite(ledR, HIGH);
@@ -226,7 +214,7 @@ void runGame() {
     }
     else {
       // RESET TIMER OTHERWISE WORKS FIRST TIME NOT AFTER
-      startOutRange = 0;
+      startTimerOutRange = 0;
 
       if (millis() - waitStart >= randWait) {
         // START REACTION TIMING
@@ -246,7 +234,6 @@ void runGame() {
     
     bool buttonState = digitalRead(buttonPin);
 
-    // detect button press same as lights earlier
     if (buttonState == LOW && lastReactionButtonState == HIGH) {
       reactionTime = millis() - greenStart;
 
@@ -257,7 +244,7 @@ void runGame() {
       alreadyHeld = true;
       gameMode = 4;
       gameState = 0;
-      startOutRange = 0;
+      startTimerOutRange = 0;
 
       digitalWrite(ledG, LOW);
       
@@ -274,7 +261,6 @@ void runGame() {
 
 
 const char* getModeName() {
-  //return mode name so i can print to dashboard
   if (counter == 0) {
     return "Practice (Teal)";
   }
@@ -289,14 +275,12 @@ const char* getModeName() {
 }
 
 void setColor(int red, int green, int blue) {
-  // use this to select the RGB three colors for game modes
   analogWrite(redPin, red);
   analogWrite(greenPin, green);
   analogWrite(bluePin, blue);
 }
 
 float getDistance() {
-  // return the distance detectewd by the sensor
   digitalWrite(trigPin, LOW);
   delayMicroseconds(10);
   digitalWrite(trigPin, HIGH);
@@ -315,21 +299,12 @@ float getDistance() {
 }
 
 void insideRange(float distance) {
-  
   if (distance > MIN && distance < MAX) {
     inRange = true;
-    if (lastRange != inRange) {
-      //Serial.println(inRange);
-    }
-    
   }
   else {
     inRange = false;
-    if (lastRange != inRange) {
-      //Serial.println(inRange);
-    }
   }
-  lastRange = inRange;
 }
 
 // -------------------------------
@@ -361,7 +336,6 @@ void sendMode() {
 
 // 0 = practice mode
 void runPracticeMode() {
-  // this mode is the same as Normal, but the only information that will display on the dashboard is the reaction time.
   MIN = 30;
   MAX = 50;
   runGame();
@@ -374,7 +348,6 @@ void runPracticeMode() {
 
 // 1 = Normal mode
 void runNormalMode() {
-  // this mode will require the player's hands to be 30-50 cm from the distance sensor
   MIN = 30;
   MAX = 50;
   runGame();
@@ -388,7 +361,6 @@ void runNormalMode() {
 
 // 2 = Hard mode
 void runHardMode() {
-  // this mode will also almost be the same as Normal, but the player must be 100-150 cm from the distance sensor
   MIN = 100;
   MAX = 150;
   runGame();
